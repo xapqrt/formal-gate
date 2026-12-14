@@ -1,0 +1,9 @@
+[project]
+name = "formalgate"
+version = "0.1.0"
+description = "z3-based property gate for generated code: round-trip, state-machine safety, invariant checks"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+dependencies = ["z3-solver"]
+[tool.setuptools.packages.find]
+where = ["src"]
