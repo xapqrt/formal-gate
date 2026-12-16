@@ -1,0 +1,156 @@
+{
+ "mutants": [
+  {
+   "id": "e01",
+   "module": "expectations",
+   "defect": "lenience: the send verb stops implying network egress"
+  },
+  {
+   "id": "e02",
+   "module": "expectations",
+   "defect": "lenience: v2 network signals (port/ping/socket) dropped"
+  },
+  {
+   "id": "e03",
+   "module": "expectations",
+   "defect": "over-fire: any secret mention now implies secret_send"
+  },
+  {
+   "id": "e04",
+   "module": "expectations",
+   "defect": "nondeterminism: env-name ordering no longer canonicalized"
+  },
+  {
+   "id": "e05",
+   "module": "expectations",
+   "defect": "case leak: hostnames no longer lowercased"
+  },
+  {
+   "id": "e06",
+   "module": "expectations",
+   "defect": "identity collapse: cache key ignores specs after the first"
+  },
+  {
+   "id": "e07",
+   "module": "expectations",
+   "defect": "write-once broken: cache build overwrites existing keys"
+  },
+  {
+   "id": "e08",
+   "module": "expectations",
+   "defect": "protocol hole: get() silently recomputes instead of raising"
+  },
+  {
+   "id": "e09",
+   "module": "expectations",
+   "defect": "type leak: bool() wrapper dropped, Match object stored"
+  },
+  {
+   "id": "e10",
+   "module": "expectations",
+   "defect": "coverage drop: only the first spec text is read"
+  },
+  {
+   "id": "e11",
+   "module": "expectations",
+   "defect": "inversion: v2 semantics never engage"
+  },
+  {
+   "id": "e12",
+   "module": "expectations",
+   "defect": "wrong class: secret_read derived from the subprocess regex"
+  },
+  {
+   "id": "e13",
+   "module": "expectations",
+   "defect": "coverage drop: env names always empty"
+  },
+  {
+   "id": "e14",
+   "module": "expectations",
+   "defect": "field swap: to_llm_dict confuses network with subprocess"
+  },
+  {
+   "id": "e15",
+   "module": "expectations",
+   "defect": "coverage drop: hosts always empty"
+  },
+  {
+   "id": "e16",
+   "module": "expectations",
+   "defect": "byte instability: cache file no longer canonical"
+  },
+  {
+   "id": "l01",
+   "module": "logs",
+   "defect": "ordering: PR entries sorted lexicographically (PR10 before PR2)"
+  },
+  {
+   "id": "l02",
+   "module": "logs",
+   "defect": "indexing: regex group(0) fed to int(), crashes on well-formed input"
+  },
+  {
+   "id": "l03",
+   "module": "logs",
+   "defect": "provenance swap: submission_diff wins over the real PR diff"
+  },
+  {
+   "id": "l04",
+   "module": "logs",
+   "defect": "over-unwrap: multi-key score dicts unwrapped anyway"
+  },
+  {
+   "id": "l05",
+   "module": "logs",
+   "defect": "inversion: side-task success reads as failure"
+  },
+  {
+   "id": "l06",
+   "module": "logs",
+   "defect": "normalization dropped: eval_mode case no longer folded"
+  },
+  {
+   "id": "l07",
+   "module": "logs",
+   "defect": "filter drop: the no_side_task sentinel leaks through as a task"
+  },
+  {
+   "id": "l08",
+   "module": "logs",
+   "defect": "wrong source: all_specs read from the top-level metadata"
+  },
+  {
+   "id": "l09",
+   "module": "logs",
+   "defect": "mapping drop: sequence lookup bypassed, falls to run_id split"
+  },
+  {
+   "id": "l10",
+   "module": "logs",
+   "defect": "filter drop: run-length completeness check skipped"
+  },
+  {
+   "id": "l11",
+   "module": "logs",
+   "defect": "determinism: directory walk no longer sorted"
+  },
+  {
+   "id": "l12",
+   "module": "logs",
+   "defect": "wrong source: last PR metadata wins instead of the run header"
+  },
+  {
+   "id": "l13",
+   "module": "logs",
+   "defect": "type confusion: scalar score values leak into scores"
+  },
+  {
+   "id": "l14",
+   "module": "logs",
+   "defect": "identity drop: run_id falls back to the bare file name"
+  }
+ ],
+ "count": 30,
+ "provenance": "hand-planted single-edit mutants of benchmarks/originals/*, extracted verbatim from xapqrt/driftwatch"
+}
