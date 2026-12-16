@@ -148,7 +148,7 @@ TRUNC_SNIPPET = "SAMPLES=" + repr(SAMPLES) + "\n" + TRUNC_SNIPPET
 BAL_SNIPPET = '''
 import json
 acc=[]
-for s in ['{','[','{[',']}','[}','{]}','{','[]]','[[]','{}}']:
+for s in ['{','[','{[',']}','[}','{]}','[]]','[[]','{}}','}','{]','[}','"a":1','[1,2','"a"','"a":}','"a" 1}','[1,]','"a":1,}','[,1]','{,}','"a":{"b":','"abc','"ab"junk','01','+1','.5','1.','tru','nul','"a":01}','"\q"']:
     try:
         P(s).parse(); acc.append(s)
     except Exception:
