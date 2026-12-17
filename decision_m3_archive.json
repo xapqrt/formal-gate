@@ -1,0 +1,70 @@
+{
+ "task": "formal-gate M3: planted-bug set + catch-rate report (bigbets #3, next flagship lane after driftwatch shipped + modelpulse blocked on gateway decision)",
+ "candidates": [
+  {
+   "idea": "Extract 2-3 real single-file Python parsers/state machines from our own repos (driftwatch spec loader, ops guards/factgate state machine, commit-sense logic ported only if Python exists), hand-plant 30-50 defect-class mutants (lenience, off-by-one, error-swallow, wrong-branch, boundary), expected.json tags, runner measures catch rate + FPR",
+   "scores": {
+    "reach": 5,
+    "novelty": 4,
+    "hook": 4,
+    "verifiability": 5,
+    "history_fit": 4
+   }
+  },
+  {
+   "idea": "Auto-generate mutants with mutmut/cosmic-ray on the real modules",
+   "scores": {
+    "reach": 3,
+    "novelty": 3,
+    "hook": 2,
+    "verifiability": 4,
+    "history_fit": 3
+   }
+  },
+  {
+   "idea": "Grow the synthetic jsonish mutant set to 50 and only report that",
+   "scores": {
+    "reach": 2,
+    "novelty": 2,
+    "hook": 2,
+    "verifiability": 3,
+    "history_fit": 3
+   }
+  },
+  {
+   "idea": "LLM-generated mutants via the free pool",
+   "scores": {
+    "reach": 2,
+    "novelty": 3,
+    "hook": 2,
+    "verifiability": 2,
+    "history_fit": 2
+   }
+  },
+  {
+   "idea": "Skip M3, write the v0 writeup from the mechanical 10/20 result now",
+   "scores": {
+    "reach": 2,
+    "novelty": 2,
+    "hook": 3,
+    "verifiability": 2,
+    "history_fit": 2
+   }
+  },
+  {
+   "idea": "Fuzzing-derived failing inputs as the bug set instead of planted defects",
+   "scores": {
+    "reach": 3,
+    "novelty": 3,
+    "hook": 3,
+    "verifiability": 2,
+    "history_fit": 3
+   }
+  }
+ ],
+ "winner": "Extract 2-3 real single-file Python parsers/state machines from our own repos, hand-plant 30-50 defect-class mutants with expected.json tags, runner measures catch rate + FPR",
+ "premortem": "It lands flat if the extracted modules are toy-sized (real-code claim rings hollow) or mutants are so obvious the 100% catch rate looks rigged; pre-mortem counter: extract genuinely load-bearing modules, keep defect classes varied, and report the misses honestly (partial catch rates are the interesting number).",
+ "prediction": "Tonight on fo-work: planted set >= 30 mutants across >= 2 real modules, gate catches >= 60% of mutants with FPR 0 on clean originals; if catch < 50% the property library is the finding and results.md says so.",
+ "changed_variable": "time_slot",
+ "changed_why": "No channel Short is built in this fire (formal-gate repo build, not a channel build); the flag names hormuz-five-tankers at 0 views, and the next Other Way Short (next factory build) changes its time slot away from the last one (19:30 IST) as its one named variable."
+}

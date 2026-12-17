@@ -39,6 +39,25 @@ python3 tests/runner_m3.py         # planted-bug catch-rate benchmark
 
 Both run offline on CPU. No model, no network, no spend.
 
+
+## M4 result (Dec 2026): differential fuzzing
+
+`tools/fuzz_differential.py` generates inputs from each module's own grammar
+and protocol (spec texts from the regex vocabulary, synthetic .eval zip trees,
+randomized directory layouts, JSON inputs), runs the verbatim original against
+every planted mutant on the same corpus, and reports divergence as a kill with
+a witness. Result: **30/30 killed by the fuzzer alone (100%) in ~6 s**, including
+the M3 survivor `l11` (unsorted directory walk, caught on generated multi-file
+layouts). Parser lane: 2000/2000 agreement with `json.loads` on the reference
+dialect's plain subset; escape/unicode handling is charted as the documented
+lenient-dialect boundary. Self-checks (original sorts, readdir order differs
+from sorted) are recorded; the l11 kill is filesystem-dependent and the report
+says so.
+
+```bash
+python3 tools/fuzz_differential.py --seed 20261217 --cases 400 --iter-cases 40
+```
+
 ## Honest limits
 
 - The suites prove the planted defects are *observable*, not that the modules are

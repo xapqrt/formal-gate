@@ -1,70 +1,34 @@
 {
- "task": "formal-gate M3: planted-bug set + catch-rate report (bigbets #3, next flagship lane after driftwatch shipped + modelpulse blocked on gateway decision)",
+ "task": "formal-gate M4: differential fuzzing over the two real driftwatch modules + the reference parser (bigbets #3; next lane after M3 catch-rate report; modelpulse smoke stays blocked on the gateway-target decision + free pool)",
  "candidates": [
   {
-   "idea": "Extract 2-3 real single-file Python parsers/state machines from our own repos (driftwatch spec loader, ops guards/factgate state machine, commit-sense logic ported only if Python exists), hand-plant 30-50 defect-class mutants (lenience, off-by-one, error-swallow, wrong-branch, boundary), expected.json tags, runner measures catch rate + FPR",
-   "scores": {
-    "reach": 5,
-    "novelty": 4,
-    "hook": 4,
-    "verifiability": 5,
-    "history_fit": 4
-   }
+   "idea": "Grammar-aware differential fuzzer: seeded generators built FROM the modules' own regex/protocol vocabulary (spec-text templates, synthetic .eval zip trees, randomized directory layouts, JSON-ish inputs) run original vs every mutant; divergence = kill with witness; add a cache-protocol check (get must not rewrite the cache file)",
+   "scores": {"reach": 5, "novelty": 4, "hook": 4, "verifiability": 5, "history_fit": 5}
   },
   {
-   "idea": "Auto-generate mutants with mutmut/cosmic-ray on the real modules",
-   "scores": {
-    "reach": 3,
-    "novelty": 3,
-    "hook": 2,
-    "verifiability": 4,
-    "history_fit": 3
-   }
+   "idea": "Extend the fixed behavior suites with hundreds more golden fixtures instead of fuzzing",
+   "scores": {"reach": 2, "novelty": 2, "hook": 2, "verifiability": 4, "history_fit": 4}
   },
   {
-   "idea": "Grow the synthetic jsonish mutant set to 50 and only report that",
-   "scores": {
-    "reach": 2,
-    "novelty": 2,
-    "hook": 2,
-    "verifiability": 3,
-    "history_fit": 3
-   }
+   "idea": "Property-based testing with hypothesis on the two modules (install hypothesis into the project venv)",
+   "scores": {"reach": 3, "novelty": 3, "hook": 2, "verifiability": 4, "history_fit": 3}
   },
   {
-   "idea": "LLM-generated mutants via the free pool",
-   "scores": {
-    "reach": 2,
-    "novelty": 3,
-    "hook": 2,
-    "verifiability": 2,
-    "history_fit": 2
-   }
+   "idea": "Pure random byte fuzzing (AFL-style mutation) on the parser lane only",
+   "scores": {"reach": 2, "novelty": 3, "hook": 2, "verifiability": 3, "history_fit": 2}
   },
   {
-   "idea": "Skip M3, write the v0 writeup from the mechanical 10/20 result now",
-   "scores": {
-    "reach": 2,
-    "novelty": 2,
-    "hook": 3,
-    "verifiability": 2,
-    "history_fit": 2
-   }
+   "idea": "Metamorphic relations only: spec reordering and zip entry order must not change outputs",
+   "scores": {"reach": 3, "novelty": 3, "hook": 3, "verifiability": 4, "history_fit": 3}
   },
   {
-   "idea": "Fuzzing-derived failing inputs as the bug set instead of planted defects",
-   "scores": {
-    "reach": 3,
-    "novelty": 3,
-    "hook": 3,
-    "verifiability": 2,
-    "history_fit": 3
-   }
+   "idea": "More z3 string/regex properties over the spec regexes (heavy solver modeling, low per-hour yield)",
+   "scores": {"reach": 3, "novelty": 4, "hook": 2, "verifiability": 3, "history_fit": 2}
   }
  ],
- "winner": "Extract 2-3 real single-file Python parsers/state machines from our own repos, hand-plant 30-50 defect-class mutants with expected.json tags, runner measures catch rate + FPR",
- "premortem": "It lands flat if the extracted modules are toy-sized (real-code claim rings hollow) or mutants are so obvious the 100% catch rate looks rigged; pre-mortem counter: extract genuinely load-bearing modules, keep defect classes varied, and report the misses honestly (partial catch rates are the interesting number).",
- "prediction": "Tonight on fo-work: planted set >= 30 mutants across >= 2 real modules, gate catches >= 60% of mutants with FPR 0 on clean originals; if catch < 50% the property library is the finding and results.md says so.",
- "changed_variable": "time_slot",
- "changed_why": "No channel Short is built in this fire (formal-gate repo build, not a channel build); the flag names hormuz-five-tankers at 0 views, and the next Other Way Short (next factory build) changes its time slot away from the last one (19:30 IST) as its one named variable."
+ "premortem": "Worst case: the fuzzer kills nothing the suites already kill, and l11 survives again because ext4 readdir order happens to coincide with sorted order for the generated layouts, so M4 reports 'fuzzer adds nothing' and the milestone is noise. Mitigations: derive the generator vocabulary from the modules' own regexes (not guessed), generate many-file directory layouts with randomized name lengths and creation order so readdir order almost surely differs from sorted, keep the differential oracle exact (full dataclass equality, not a fuzzy summary), and pre-register the kill prediction so a null result is still an honest published result. Second risk: divergences that are actually the fuzzer's own bug (generator producing invalid .eval zips the original also rejects) inflate FPR; mitigation: originals-vs-originals self-check must show zero divergence before any mutant run, mirroring the M3 original-failures abort.",
+ "prediction": "Expected test result: (1) originals self-check shows 0 divergences across >= 2,000 generated cases per lane (FPR 0); (2) the fuzzer kills the M3 survivor l11 (unsorted directory walk) on generated multi-file layouts, closing the combined suites+fuzzer catch to 30/30; (3) the fuzzer alone kills >= 8 of 30 mutants with witnesses; (4) parser lane runs >= 10,000 generated inputs, ref accepts the valid subset identically to json.loads (0 divergences on valid JSON). If l11 survives the fuzzer too, that is a published null result, not a fudge.",
+ "winner": "Grammar-aware differential fuzzer over the two real driftwatch modules + the reference parser, with a cache-protocol check and an originals self-check",
+ "changed_variable": "format",
+ "changed_why": "This fire builds a code milestone, not a channel Short; the forced variable closest to the truth is format: the verification format changes from fixed golden-fixture behavior suites (M3) to generated-input differential fuzzing (M4). Nothing is being published to the Shorts channel in this fire."
 }
