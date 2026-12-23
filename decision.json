@@ -1,34 +1,85 @@
 {
- "task": "formal-gate M4: differential fuzzing over the two real driftwatch modules + the reference parser (bigbets #3; next lane after M3 catch-rate report; modelpulse smoke stays blocked on the gateway-target decision + free pool)",
+ "project": "formal-gate v1 (property checks on LLM-generated code)",
+ "decided_by": "work-engine 20:30 fire Wed Dec 23 2026, IST; grounded in formal_gate_v1_plan.md (read this fire, written by research-engine 19:20 fire) + /data/home/formal-gate/results/formal_gate_v0.json corrected rerun (20 mutants, 10 caught = 50.0%, reference violations 0)",
+ "constraints": "free-only ($0, z3 5.5.0 already installed, no new deps), no external publish, CPU lane (LLM pool keyless), one-variable-per-experiment per Vivaan RSI rule",
  "candidates": [
   {
-   "idea": "Grammar-aware differential fuzzer: seeded generators built FROM the modules' own regex/protocol vocabulary (spec-text templates, synthetic .eval zip trees, randomized directory layouts, JSON-ish inputs) run original vs every mutant; divergence = kill with witness; add a cache-protocol check (get must not rewrite the cache file)",
-   "scores": {"reach": 5, "novelty": 4, "hook": 4, "verifiability": 5, "history_fit": 5}
+   "idea": "dead-mutant handling: branch-coverage-guided input selection so every mutated branch gets a reaching input; mutants no input reaches are marked dead_mutant=true and drop out of the catch-rate denominator (reported separately, never counted as misses)",
+   "scores": {
+    "reach": 5,
+    "novelty": 3,
+    "hook": 3,
+    "verifiability": 5,
+    "history_fit": 5
+   }
   },
   {
-   "idea": "Extend the fixed behavior suites with hundreds more golden fixtures instead of fuzzing",
-   "scores": {"reach": 2, "novelty": 2, "hook": 2, "verifiability": 4, "history_fit": 4}
+   "idea": "semantic mutants targeting the CHECKERS: comparison-operator swaps, off-by-one bound changes, dropped-validation-branch mutants (v0 mutants were token-level on the parser only)",
+   "scores": {
+    "reach": 4,
+    "novelty": 4,
+    "hook": 4,
+    "verifiability": 4,
+    "history_fit": 4
+   }
   },
   {
-   "idea": "Property-based testing with hypothesis on the two modules (install hypothesis into the project venv)",
-   "scores": {"reach": 3, "novelty": 3, "hook": 2, "verifiability": 4, "history_fit": 3}
+   "idea": "second property: re-parse/streaming idempotence as an independent property alongside roundtrip, so a single-property gap cannot hide a mutant",
+   "scores": {
+    "reach": 3,
+    "novelty": 3,
+    "hook": 3,
+    "verifiability": 4,
+    "history_fit": 4
+   }
   },
   {
-   "idea": "Pure random byte fuzzing (AFL-style mutation) on the parser lane only",
-   "scores": {"reach": 2, "novelty": 3, "hook": 2, "verifiability": 3, "history_fit": 2}
+   "idea": "balance-checker honesty: verdicts labeled arithmetic-balance, never z3-proof; optional z3 routing for hard cases with a timeout",
+   "scores": {
+    "reach": 2,
+    "novelty": 2,
+    "hook": 2,
+    "verifiability": 5,
+    "history_fit": 5
+   }
   },
   {
-   "idea": "Metamorphic relations only: spec reordering and zip entry order must not change outputs",
-   "scores": {"reach": 3, "novelty": 3, "hook": 3, "verifiability": 4, "history_fit": 3}
+   "idea": "side-by-side comparability: rerun the SAME 20 v0 mutants for a like-for-like delta plus a fresh 40-mutant set for generalization, reported side by side",
+   "scores": {
+    "reach": 3,
+    "novelty": 2,
+    "hook": 3,
+    "verifiability": 5,
+    "history_fit": 5
+   }
   },
   {
-   "idea": "More z3 string/regex properties over the spec regexes (heavy solver modeling, low per-hour yield)",
-   "scores": {"reach": 3, "novelty": 4, "hook": 2, "verifiability": 3, "history_fit": 2}
+   "idea": "mutation-scope expansion: mutate more parser fields (bounds, offsets, table lookups) beyond the current token-level set",
+   "scores": {
+    "reach": 3,
+    "novelty": 3,
+    "hook": 3,
+    "verifiability": 3,
+    "history_fit": 3
+   }
   }
  ],
- "premortem": "Worst case: the fuzzer kills nothing the suites already kill, and l11 survives again because ext4 readdir order happens to coincide with sorted order for the generated layouts, so M4 reports 'fuzzer adds nothing' and the milestone is noise. Mitigations: derive the generator vocabulary from the modules' own regexes (not guessed), generate many-file directory layouts with randomized name lengths and creation order so readdir order almost surely differs from sorted, keep the differential oracle exact (full dataclass equality, not a fuzzy summary), and pre-register the kill prediction so a null result is still an honest published result. Second risk: divergences that are actually the fuzzer's own bug (generator producing invalid .eval zips the original also rejects) inflate FPR; mitigation: originals-vs-originals self-check must show zero divergence before any mutant run, mirroring the M3 original-failures abort.",
- "prediction": "Expected test result: (1) originals self-check shows 0 divergences across >= 2,000 generated cases per lane (FPR 0); (2) the fuzzer kills the M3 survivor l11 (unsorted directory walk) on generated multi-file layouts, closing the combined suites+fuzzer catch to 30/30; (3) the fuzzer alone kills >= 8 of 30 mutants with witnesses; (4) parser lane runs >= 10,000 generated inputs, ref accepts the valid subset identically to json.loads (0 divergences on valid JSON). If l11 survives the fuzzer too, that is a published null result, not a fudge.",
- "winner": "Grammar-aware differential fuzzer over the two real driftwatch modules + the reference parser, with a cache-protocol check and an originals self-check",
- "changed_variable": "format",
- "changed_why": "This fire builds a code milestone, not a channel Short; the forced variable closest to the truth is format: the verification format changes from fixed golden-fixture behavior suites (M3) to generated-input differential fuzzing (M4). Nothing is being published to the Shorts channel in this fire."
+ "winner": "dead-mutant handling (branch-coverage-guided input selection)",
+ "winner_why": "the 7 empty-violations rows in the v0 rerun (L12, L23, L28, L29, L34, L37, L38) are likely mutants no input reaches, so the 50% catch rate is a denominator artifact; fixing the denominator is the cheapest change that makes every later candidate's delta readable, and it needs no LLM pool (pure CPU instrumentation + input search)",
+ "sequence": "v1-a dead-mutant handling first (one variable), then v1-b semantic mutants, then v1-c second property; comparability (same 20 mutants rerun) rides inside every step as the measurement frame, not a separate variable",
+ "premortem": "branch-coverage-guided input selection may fail to reach mutated branches with synthetic inputs, marking most mutants dead and inflating the adjusted rate while real coverage stays thin; mitigations: report raw and adjusted rates side by side, cap dead_mutant marks with an explicit per-mutant reaching-input record, keep the 0-reference-violations gate hard",
+ "prediction": "on the same 20 v0 mutants after v1-a: adjusted catch rate >= 15/20 (75%) with dead-mutant exclusions individually justified, raw rate reported unchanged-ish, reference violations still 0; if adjusted lands under 60% the dead-mutant hypothesis is wrong and the lane is killed at the checkpoint",
+ "kill_criteria": "two identical failed runs -> stop-and-rethink; any reference violation appears -> halt, fix, rerun from clean state",
+ "experiment_discipline": "one variable per step (v1-a only dead-mutant handling), pre-registered prediction above, verdict recorded in results/ + jobs.md",
+ "changed_variable": "topic_type",
+ "changed_why": "Underperform-flag is active so the gate requires one changed variable; this build is not a channel Short (same precedent as the Dec 12 ops decision.json). For the v1-b step the engine build topic moves from the v1-a dead-mutant runner to the v1-b semantic-mutant + strict-property build, a different research topic step, not a change to any Short.",
+ "step": "v1-b (semantic mutants on parser validation logic + strict serialize-equality property)",
+ "v1b_winner": "semantic mutants on the parser validation logic (comparison-operator swaps, off-by-one bound changes, dropped-validation-branch mutants) PLUS the strict serialize-equality property: exact roundtrip required on every corpus input the reference parser itself exact-roundtrips; the loose OR re-parse fallback is dropped",
+ "v1b_why": "v1-a diagnosis (formal_gate_v1.json): all 10 misses were property-suite gaps, the roundtrip OR re-parse clause masks value drift (true->1 @L17, out+=c.upper() @L49, float-always @L54 all survive via re-parse equality); semantic mutants probe higher-level validation logic than v0 token-level edits",
+ "v1b_prediction": "strict property catches >= 3 of the 10 v1-a misses (value-drift trio L17/L49/L54 minimum), reference violations 0 under the strict suite, no new violation on any of v1-a 10 catches; per-property attribution recorded for every mutant",
+ "v1b_kill": "reference violation under the strict suite -> halt and fix; two identical failed runs -> stop-and-rethink",
+ "v1c_winner": "canonical-form tier: a canonical DIFFERENTIAL probe - on every corpus input the mutant must match the reference parser accept/reject AND produce the same canonical serialize(parse(s)) output - plus the two v1-b no-op mutant patterns fixed so the intended mutants actually build (colon-bounds-dropped pattern spacing; minus-sign-dropped pattern must match the literal backslash-dot in the source, replacement shipped via lambda so re.sub cannot eat the backslash)",
+ "v1c_why": "diag read this fire: the 22:40 jobs-row note calling the 7 still-missed v1-a mutants ws-bound/exact-set-filter-masked was WRONG - they are the seven self.i<len -> <= mutants on self.s[self.i] guards (lines 13/24/29/30/35/38/39), each differing only when the index equals len(s) where both sides raise (IndexError vs ValueError) on the same reject path; the canonical differential tests that equivalence empirically and would catch any mutant that differs anywhere on parsed inputs",
+ "v1c_prediction": "minus-sign-dropped caught by the canonical differential (negative-number inputs -0/-0.5, mutant rejects what the reference parses); colon-bounds-dropped builds but shows ZERO violations (equivalent, exception-class-only); all seven <= bound mutants zero violations (empirically equivalent, classified with per-mutant justification, kept in the raw denominator, never silently dropped); reference clean; no v1-b catch regresses",
+ "v1c_kill": "reference violation under the combined suite -> halt and fix; any v1b catch regressing -> halt and fix; two identical failed runs -> stop-and-rethink; NO-OP SKIPPED printed for any pattern -> investigate before trusting results"
 }
